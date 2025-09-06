@@ -1,0 +1,200 @@
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+import java.time.Duration;
+
+public class ReciboLoginPageTest {
+    
+    private WebDriver driver;
+    private WebDriverWait wait;
+    private static final String BASE_URL = "https://demouat.recibo.tech";
+    
+    @BeforeMethod
+    public void setUp() {
+        // Set up ChromeDriver (make sure chromedriver is in your PATH)
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        
+        // Navigate to the login page
+        driver.get(BASE_URL);
+    }
+    
+    @AfterMethod
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+    
+    // Page Object locators
+    private By emailPhoneField = By.xpath("//input[@placeholder='Email / Phone Number']");
+    private By passwordField = By.xpath("//input[@placeholder='Password']");
+    private By signInButton = By.xpath("//button[text()='Sign In']");
+    private By forgotPasswordLink = By.xpath("//a[text()='Forgot password?']");
+    private By privacyPolicyCheckbox = By.xpath("//input[@type='checkbox']");
+    private By privacyPolicyLink = By.xpath("//a[text()='privacy policy']");
+    private By termsConditionsLink = By.xpath("//a[text()='terms and conditions']");
+    private By captchaQuestion = By.xpath("//input[@placeholder='What is 6 + 0?']");
+    private By companyWebsiteLink = By.xpath("//a[@href='www.recibotech.com']");
+    
+    @Test
+    public void testLoginPageElementsPresent() {
+        // Verify all main elements are present
+        Assert.assertTrue(isElementPresent(emailPhoneField), "Email/Phone field should be present");
+        Assert.assertTrue(isElementPresent(passwordField), "Password field should be present");
+        Assert.assertTrue(isElementPresent(signInButton), "Sign In button should be present");
+        Assert.assertTrue(isElementPresent(forgotPasswordLink), "Forgot password link should be present");
+        Assert.assertTrue(isElementPresent(privacyPolicyCheckbox), "Privacy policy checkbox should be present");
+        Assert.assertTrue(isElementPresent(captchaQuestion), "Captcha question field should be present");
+    }
+    
+    @Test
+    public void testValidLogin() {
+        // Wait for login form to be visible
+        wait.until(ExpectedConditions.visibilityOfElementLocated(emailPhoneField));
+        
+        // Enter valid credentials (replace with actual test credentials)
+        driver.findElement(emailPhoneField).sendKeys("info@recibotech.com");
+        driver.findElement(passwordField).sendKeys("123456");
+        
+        // Check privacy policy agreement
+        WebElement checkbox = driver.findElement(privacyPolicyCheckbox);
+        if (!checkbox.isSelected()) {
+            checkbox.click();
+        }
+        
+        // Answer captcha (6 + 0 = 6)
+        driver.findElement(captchaQuestion).sendKeys("6");
+        
+        // Click Sign In
+        driver.findElement(signInButton).click();
+        
+        // Add assertion for successful login (depends on what happens after login)
+        // This might be checking for a redirect, dashboard elements, etc.
+    }
+    @Test
+    public void testInvalidEmailValidation() {
+        // Test invalid email format
+        driver.findElement(emailPhoneField).sendKeys("invalid-email");
+        driver.findElement(passwordField).sendKeys("password123");
+        driver.findElement(signInButton).click();   
+        // Check if validation message appears
+        WebElement errorMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.xpath("//span[contains(text(), 'Invalid Email or Phone Number')]")));
+        Assert.assertTrue(errorMessage.isDisplayed(), "Invalid email validation message should appear");
+    }
+    @Test
+    public void testEmptyFieldsValidation() {
+        // Try to login with empty fields
+        driver.findElement(signInButton).click();
+        
+        // Verify that validation prevents submission
+        // This depends on the actual validation behavior of the form
+        String currentUrl = driver.getCurrentUrl();
+        Assert.assertEquals(currentUrl, BASE_URL, "Should remain on login page with empty fields");
+    }
+    @Test
+    public void testForgotPasswordLink() {
+        // Click forgot password link
+        driver.findElement(forgotPasswordLink).click();
+        
+        // Verify navigation to forgot password page
+        // Add appropriate assertion based on expected behavior
+        // This might open a modal, navigate to new page, etc.
+    }
+    
+    @Test
+    public void testPrivacyPolicyLink() {
+        // Test privacy policy link
+        WebElement privacyLink = driver.findElement(privacyPolicyLink);
+        String href = privacyLink.getAttribute("href");
+        // Verify the link exists and has correct href
+        Assert.assertNotNull(href, "Privacy policy link should have href attribute");
+        // Click and verify (you might want to handle new tab/window)
+        privacyLink.click();
+    }
+    
+    @Test
+    public void testTermsAndConditionsLink() {
+        // Test terms and conditions link
+        WebElement termsLink = driver.findElement(termsConditionsLink);
+        String href = termsLink.getAttribute("href");   
+        Assert.assertNotNull(href, "Terms and conditions link should have href attribute");
+        termsLink.click();
+    }
+    @Test
+    public void testCaptchaField() {
+        // Test captcha field functionality
+        WebElement captchaField = driver.findElement(captchaQuestion);
+        // Verify field is present and editable
+        Assert.assertTrue(captchaField.isEnabled(), "Captcha field should be enabled");
+        // Test entering correct answer
+        captchaField.clear();
+        captchaField.sendKeys("6");   
+        String enteredValue = captchaField.getAttribute("value");
+        Assert.assertEquals(enteredValue, "6", "Captcha field should contain entered value");
+    }
+    @Test
+    public void testCompanyWebsiteLink() {
+        // Test company website link at bottom
+        if (isElementPresent(companyWebsiteLink)) {
+            WebElement websiteLink = driver.findElement(companyWebsiteLink);
+            String href = websiteLink.getAttribute("href");
+            Assert.assertNotNull(href, "Company website link should have href");
+        }
+    }
+    @Test
+    public void testLoginFormFlow() {
+        // Complete login flow test
+        wait.until(ExpectedConditions.visibilityOfElementLocated(emailPhoneField));
+        // Fill out the form step by step
+        WebElement emailField = driver.findElement(emailPhoneField);
+        WebElement passField = driver.findElement(passwordField);
+        WebElement checkbox = driver.findElement(privacyPolicyCheckbox);
+        WebElement captcha = driver.findElement(captchaQuestion);
+        WebElement submitBtn = driver.findElement(signInButton);
+        // Verify initial state
+        Assert.assertTrue(emailField.isDisplayed() && emailField.isEnabled());
+        Assert.assertTrue(passField.isDisplayed() && passField.isEnabled());
+        Assert.assertTrue(submitBtn.isDisplayed() && submitBtn.isEnabled());
+        // Fill form
+        emailField.sendKeys("testuser@recibo.tech");
+        passField.sendKeys("TestPassword123");
+        if (!checkbox.isSelected()) {
+            checkbox.click();
+        }
+        captcha.sendKeys("6");   
+        // Verify form is filled
+        Assert.assertEquals(emailField.getAttribute("value"), "info@recibotech.com");
+        Assert.assertTrue(checkbox.isSelected());
+        Assert.assertEquals(captcha.getAttribute("value"), "6");
+        // Submit form
+        submitBtn.click();
+    }
+    // Utility method to check if element is present
+    private boolean isElementPresent(By locator) {
+        try {
+            driver.findElement(locator);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    // Method to wait for element and return it
+    private WebElement waitForElement(By locator) {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+    }
+    // Method to wait for element to be clickable
+    private WebElement waitForClickableElement(By locator) {
+        return wait.until(ExpectedConditions.elementToBeClickable(locator));
+    }
+}
